@@ -1,16 +1,3 @@
-"""
-compare_search.py  -  Stage 2 experiment
-
-Runs your 4 questions through keyword, semantic and hybrid search and shows the
-top-3 chunks for each. It also saves everything to comparison_output.md so you
-can read it calmly and fill in the comparison table (good / okay / bad).
-
-IMPORTANT: the questions below are written for the SAMPLE handbook.
-If you use a different handbook, edit QUESTIONS so they match it.
-
-Run:  python compare_search.py
-"""
-
 import retriever
 
 QUESTIONS = [
