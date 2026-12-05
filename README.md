@@ -61,3 +61,9 @@ streamlit run app.py           # Stage 4: terminal 2 (activate the venv first)
 
 Environment variables are read when the backend starts, so restart uvicorn after
 changing one.
+
+## Demo video
+
+A screen recording of CampusHelp AI running (No RAG vs Hybrid comparison, retrieved sources panel, and an unanswerable question):
+
+[Watch the demo on Google Drive](https://drive.google.com/file/d/1mX2ViqaVAxKgP8AvuI7Gmag2RBuRw3Kv/view?usp=sharing)
