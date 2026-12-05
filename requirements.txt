@@ -1,0 +1,11 @@
+sentence-transformers
+chromadb
+rank_bm25
+langchain-text-splitters
+fastapi
+uvicorn
+huggingface_hub
+pydantic
+streamlit
+requests
+pypdf
