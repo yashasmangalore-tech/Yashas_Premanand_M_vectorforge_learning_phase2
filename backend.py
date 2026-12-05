@@ -1,58 +1,10 @@
-"""
-backend.py  -  Stage 3: the RAG backend (FastAPI + a hosted LLM)
-
-Nothing is ever downloaded by this file: the LLM runs on a provider's server and
-we only send it HTTP requests. (retriever.py separately uses the small
-all-MiniLM-L6-v2 embedding model for search, which is downloaded once.)
-
-Endpoints
-  GET  /       health check
-  POST /ask    {"query": "...", "search_mode": "keyword|semantic|hybrid|none"}
-
-Flow of /ask
-  1. If search_mode is not "none": retrieve the top-3 chunks (retriever.py).
-  2. Put the chunks (with their Chunk IDs) into a strict prompt.
-  3. Send it to the LLM.
-  4. Return the answer + the chunks that were used.
-
-Choose the LLM with environment variables (PowerShell syntax):
-
-  LLM_MODE=openai  (default) Any hosted provider with an OpenAI-style API:
-                   Groq, Google Gemini, Cerebras, OpenRouter, ...
-      LLM_API_KEY            your key for that provider        (required)
-      LLM_BASE_URL           provider's base URL     (default: Groq)
-      LLM_MODEL              model name              (default: llama-3.1-8b-instant)
-      LLM_MAX_TOKENS         answer length limit     (default: 1024)
-      LLM_TEMPERATURE        randomness              (default: 0.1)
-      LLM_REASONING_EFFORT   optional; for "thinking" models, e.g. low / minimal
-
-  LLM_MODE=api     Hugging Face Inference API (needs HF_TOKEN + HF credits)
-      HF_TOKEN, HF_MODEL
-
-Examples:
-  # Groq
-  $env:LLM_API_KEY = "your_groq_key"
-  uvicorn backend:app --reload
-
-  # Google Gemini
-  $env:LLM_API_KEY  = "your_gemini_key"
-  $env:LLM_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/openai/"
-  $env:LLM_MODEL    = "gemini-3.1-flash-lite"
-  uvicorn backend:app --reload
-
-Environment variables are read when the server starts, so after changing one,
-stop uvicorn (Ctrl+C) and start it again. Then open http://localhost:8000/docs
-"""
-
 import os
 from typing import List, Literal
-
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
-
 import retriever
 
-LLM_MODE = os.environ.get("LLM_MODE", "openai").lower()       # "openai" or "api"
+LLM_MODE = os.environ.get("LLM_MODE", "openai").lower()
 
 # Settings for LLM_MODE=openai (defaults are for Groq)
 LLM_BASE_URL = os.environ.get("LLM_BASE_URL", "https://api.groq.com/openai/v1")
@@ -74,11 +26,6 @@ SYSTEM_PROMPT = (
 
 app = FastAPI(title="CampusHelp AI")
 
-
-# ---------------------------------------------------------------------------
-# Request / response shapes (FastAPI uses these to validate input and to build
-# the /docs page)
-# ---------------------------------------------------------------------------
 class AskRequest(BaseModel):
     query: str
     search_mode: Literal["keyword", "semantic", "hybrid", "none"] = "hybrid"
@@ -161,9 +108,6 @@ def run_llm(messages):
     )
 
 
-# ---------------------------------------------------------------------------
-# Helpers
-# ---------------------------------------------------------------------------
 def build_context(chunks):
     """Turn the retrieved chunks into text the model can read."""
     if not chunks:
@@ -172,9 +116,6 @@ def build_context(chunks):
     return "\n\n".join(parts)
 
 
-# ---------------------------------------------------------------------------
-# Endpoints
-# ---------------------------------------------------------------------------
 @app.get("/")
 def health():
     model = HF_MODEL if LLM_MODE == "api" else LLM_MODEL
@@ -215,7 +156,7 @@ def ask(req: AskRequest):
         answer = run_llm(messages)
     except HTTPException:
         raise
-    except Exception as e:  # network error, bad key, model unavailable, ...
+    except Exception as e: 
         raise HTTPException(status_code=502, detail=f"LLM request failed: {e}")
 
     return AskResponse(
