@@ -12,7 +12,6 @@ import streamlit as st
 
 BACKEND_URL = os.environ.get("BACKEND_URL", "http://localhost:8000/ask")
 
-# What the user sees  ->  what the backend expects
 MODES = {
     "No RAG (Vanilla LLM)": "none",
     "Keyword Search": "keyword",
@@ -60,7 +59,7 @@ def show_result(data, error, mode_label):
 
 
 # ---------------------------------------------------------------------------
-# Page
+# UI
 # ---------------------------------------------------------------------------
 st.title("🎓 CampusHelp AI")
 st.write(
@@ -85,7 +84,6 @@ elif ask_clicked:
     show_result(data, error, mode_label)
 
 elif compare_clicked:
-    # Side by side: handy for the "No RAG vs Hybrid" screenshot.
     with st.spinner("Asking both..."):
         plain = call_backend(question, "none")
         hybrid = call_backend(question, "hybrid")
